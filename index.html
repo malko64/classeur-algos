@@ -11,6 +11,10 @@
 <meta name="theme-color" content="#15161a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Algos">
+<script>
+/* Réglages du compte en ligne (Supabase + WCA). Clés publiques uniquement. */
+window.CLASSEUR_CFG={supabaseUrl:"",supabaseKey:"",wcaClientId:""};
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -79,7 +83,7 @@ main{max-width:1240px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-le
 .fab svg{width:24px;height:24px}
 .warn{background:#fff4d6;color:#5a4300;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;display:none}
 .warn.on{display:block}
-.ov{position:fixed;inset:0;background:rgba(10,10,14,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.ov{position:fixed;inset:0;background:rgba(10,10,14,.55);z-index:40;display:none;align-items:flex-end;justify-content:center}
 .ov.on{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:20px 20px 0 0;padding:18px max(18px,env(safe-area-inset-left)) max(22px,env(safe-area-inset-bottom))}
 @media(min-width:700px){.ov{align-items:center}.sheet{border-radius:20px}}
@@ -123,8 +127,23 @@ textarea.in{min-height:80px;resize:vertical}
 .mrow span{flex:1;font-weight:500}
 .mrow em{font-style:normal;color:var(--mut);font-size:14px}
 .mrow .ib{width:40px;height:40px}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
+.acc{position:relative}
+.acc::after{content:"";position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;border:2px solid var(--bg);display:none}
+.acc.ok::after{display:block;background:var(--ok)}.acc.busy::after{display:block;background:var(--mid)}.acc.bad::after{display:block;background:var(--acc)}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:8px}.who div{flex:1}.who b{display:block;font-size:17px}.who small{color:var(--mut);font-size:14px}
+.av{width:48px;height:48px;border-radius:14px;background:var(--acc);color:#fff;display:grid;place-items:center;font:800 22px Archivo,sans-serif;flex:none}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;padding:12px 0;min-height:44px;font-size:15px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);margin:12px 0;font-size:14px}.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.btn.wca{width:100%;display:flex;align-items:center;justify-content:center;gap:10px}.btn.wca svg{width:24px;height:24px}
+#accMsg{font-size:14px;color:var(--ink);background:var(--card);border-radius:10px;padding:8px 12px}
+.gbtn{height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
+.gbtn svg{width:18px;height:18px}
+#subDef{margin:-6px 0 16px;padding:10px 14px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 10px 10px 0;font-size:15px;max-width:70ch}
+.gl{padding:12px 0;border-bottom:1px solid var(--line)}.gl:last-child{border-bottom:0}
+.glh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.glh b{font:700 18px Archivo,sans-serif}.glh span{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 8px;white-space:nowrap}
+.gl em{display:block;font-style:normal;color:var(--mut);font-size:14px}.gl p{margin:4px 0 0;font-size:15px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.strip{scroll-behavior:auto}}
 </style>
 </head>
@@ -133,6 +152,7 @@ textarea.in{min-height:80px;resize:vertical}
   <div class="top">
     <h1><svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#15161a"/><g id="st"><rect x="3" y="3" width="7" height="7" rx="1.6" fill="#e8322b"/><rect x="11.5" y="3" width="7" height="7" rx="1.6" fill="#fff"/><rect x="20" y="3" width="7" height="7" rx="1.6" fill="#1d5fd6"/><rect x="3" y="11.5" width="7" height="7" rx="1.6" fill="#f7d417"/><rect x="11.5" y="11.5" width="7" height="7" rx="1.6" fill="#119a4b"/><rect x="20" y="11.5" width="7" height="7" rx="1.6" fill="#ff7a1a"/><rect x="3" y="20" width="7" height="7" rx="1.6" fill="#fff"/><rect x="11.5" y="20" width="7" height="7" rx="1.6" fill="#e8322b"/><rect x="20" y="20" width="7" height="7" rx="1.6" fill="#f7d417"/></g></svg>Classeur d'algos</h1>
     <button class="ib" id="bSearch" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.5-4.5"/></svg></button>
+    <button class="ib acc" id="bAcc" aria-label="Compte et synchronisation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
     <button class="ib" id="bMenu" aria-label="Sauvegarde et réglages"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
   <div class="search" id="sWrap"><input id="q" type="search" placeholder="Rechercher un nom ou une note (ex. PLL Ua, sune)" autocomplete="off"></div>
@@ -140,8 +160,9 @@ textarea.in{min-height:80px;resize:vertical}
 </header>
 <main>
   <div class="warn" id="warn">Ce navigateur bloque le stockage : vos captures ne seront pas gardées après fermeture. Ouvrez le lien dans Safari ou Chrome, hors navigation privée.</div>
-  <div class="evh"><h2 id="evName">3x3x3</h2><small id="evCount"></small></div>
+  <div class="evh"><h2 id="evName">3x3x3</h2><small id="evCount"></small><button class="gbtn" id="bGl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>Glossaire</button></div>
   <div class="subs" id="subs"></div>
+  <p id="subDef" hidden></p>
   <div class="filt" id="filt"></div>
   <div class="grid" id="grid"></div>
 </main>
@@ -175,7 +196,7 @@ textarea.in{min-height:80px;resize:vertical}
 
 <div class="ov" id="ovMenu"><div class="sheet">
   <h3><span>Sauvegarde</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
-  <p style="margin:0 0 6px">Vos captures restent <b>sur cet appareil</b>, dans ce navigateur. Personne d'autre ne les voit.</p>
+  <p style="margin:0 0 6px">Sans compte, vos captures restent <b>sur cet appareil</b>, dans ce navigateur. Personne d'autre ne les voit. Avec un compte (bouton profil en haut), elles sont aussi sauvegardées en ligne.</p>
   <p class="hint" style="font-size:14px">Pour les garder en cas de changement de téléphone ou de nettoyage du navigateur, exportez une sauvegarde, puis importez-la ailleurs.</p>
   <p id="usage" class="hint" style="font-size:14px"></p>
   <div class="acts"><button class="btn" id="bExp">Exporter une sauvegarde</button>
@@ -188,6 +209,14 @@ textarea.in{min-height:80px;resize:vertical}
   <p class="hint" style="font-size:14px;margin:0 0 12px">Cochez les épreuves à afficher en onglets. Les captures des épreuves masquées sont gardées et restent trouvables par la recherche.</p>
   <div class="evl" id="evList"></div>
   <div class="acts"><button class="btn" id="evAll">Tout cocher</button><button class="btn p" id="evOk">Valider</button></div>
+</div></div>
+<div class="ov" id="ovGl"><div class="sheet">
+  <h3><span id="glT">Glossaire</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
+  <div id="glList"></div>
+</div></div>
+<div class="ov" id="ovAcc"><div class="sheet">
+  <h3><span>Mon compte</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
+  <div id="accBody"></div>
 </div></div>
 <div class="ov" id="ovAsk"><div class="sheet"><h3 id="askT"></h3><p id="askP" style="margin:0"></p>
 <div class="acts"><button class="btn" id="askNo">Annuler</button><button class="btn p" id="askYes">Confirmer</button></div></div></div>
@@ -233,10 +262,12 @@ try{const p=JSON.parse(localStorage.getItem("ca-ui")||"{}");if(EV.some(e=>e.id==
 /* ---------- IndexedDB ---------- */
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("classeur-algos",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("algs",{keyPath:"id"});d.createObjectStore("meta")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode),s=t.objectStore(store);let out;const r=fn(s);if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
-const put=a=>db?tx("algs","readwrite",s=>s.put(a)):Promise.resolve();
-const del=id=>db?tx("algs","readwrite",s=>s.delete(id)):Promise.resolve();
-const saveSubs=()=>db?tx("meta","readwrite",s=>s.put(subs,"subs")):Promise.resolve();
-const saveMeta=(k,v)=>{try{localStorage.setItem("ca-"+k,JSON.stringify(v))}catch(e){}return db?tx("meta","readwrite",s=>s.put(v,k)).catch(()=>{}):Promise.resolve()};
+const putRaw=a=>db?tx("algs","readwrite",s=>s.put(a)):Promise.resolve();
+const delRaw=id=>db?tx("algs","readwrite",s=>s.delete(id)):Promise.resolve();
+const put=a=>{a.u=Date.now();a.dirty=1;sched();return putRaw(a)};
+const del=id=>{const a=algs.find(x=>x.id===id);if(a&&(a.up||user)&&!dels.includes(id)){dels.push(id);metaPut("dels",dels)}sched();return delRaw(id)};
+const saveSubs=()=>{markSet();return db?tx("meta","readwrite",s=>s.put(subs,"subs")):Promise.resolve()};
+const saveMeta=(k,v)=>{markSet();try{localStorage.setItem("ca-"+k,JSON.stringify(v))}catch(e){}return db?tx("meta","readwrite",s=>s.put(v,k)).catch(()=>{}):Promise.resolve()};
 const isHid=(ev,n)=>(hid[ev]||[]).includes(n);
 
 function url(a){if(!urls.has(a.id))urls.set(a.id,URL.createObjectURL(a.blob));return urls.get(a.id)}
@@ -267,7 +298,7 @@ function render(){
   $("tabs").innerHTML=EV.filter(x=>shown.includes(x.id)).map(x=>`<button class="tab" style="--c:${x.c}" data-ev="${x.id}" aria-pressed="${x.id===cur.ev}"><i></i>${esc(x.n)}${cn[x.id]?`<b>${cn[x.id]}</b>`:""}</button>`).join("")+`<button class="tab cfg" id="bEv">Mes épreuves</button>`;
   const q=cur.q.trim().toLowerCase();
   if(q){
-    $("evName").textContent="Recherche";$("subs").innerHTML="";$("filt").innerHTML="";
+    $("evName").textContent="Recherche";$("subs").innerHTML="";$("filt").innerHTML="";subDef();
     const list=algs.filter(a=>(a.name+" "+a.note+" "+a.sub+" "+evOf(a.ev).n).toLowerCase().includes(q));
     $("evCount").textContent=list.length+" résultat"+(list.length>1?"s":"");
     return grid(list,true);
@@ -281,6 +312,7 @@ function render(){
   if(cur.sub!=="*"&&!names.includes(cur.sub))cur.sub="*";
   $("subs").innerHTML=`<button class="chip" data-sub="*" aria-pressed="${cur.sub==="*"}">Tout</button>`+names.filter(n=>!isHid(cur.ev,n)||n===cur.sub).map(n=>`<button class="chip" data-sub="${esc(n)}" aria-pressed="${n===cur.sub}">${esc(n)}${sc[n]?` · ${sc[n]}`:""}</button>`).join("")+`<button class="chip ghost" id="bSubs">Gérer</button>`;
   $("filt").innerHTML=inEv.length?[["*","Tous"],["0",ST[0]],["1",ST[1]],["2",ST[2]]].map(([k,l])=>`<button data-st="${k}" aria-pressed="${cur.st===k}">${l}</button>`).join(""):"";
+  subDef();
   let list=inEv.filter(a=>(cur.sub==="*"?!isHid(cur.ev,a.sub):a.sub===cur.sub)&&(cur.st==="*"||a.st===+cur.st));
   grid(list,cur.sub==="*");
   try{localStorage.setItem("ca-ui",JSON.stringify({ev:cur.ev}))}catch(e){}
@@ -300,6 +332,7 @@ $("tabs").onclick=e=>{if(e.target.closest("#bEv"))return openEv();const b=e.targ
 $("subs").onclick=e=>{if(e.target.id==="bSubs")return openSubs();const b=e.target.closest("[data-sub]");if(b){cur.sub=b.dataset.sub;render()}};
 $("filt").onclick=e=>{const b=e.target.closest("[data-st]");if(b){cur.st=b.dataset.st;render()}};
 $("grid").onclick=e=>{const b=e.target.closest("[data-i]");if(b)view(+b.dataset.i)};
+$("bGl").onclick=()=>openGloss();
 $("bSearch").onclick=()=>{const w=$("sWrap");w.classList.toggle("on");if(w.classList.contains("on"))$("q").focus();else{cur.q="";$("q").value="";render()}};
 $("q").oninput=e=>{cur.q=e.target.value;render()};
 $("bMenu").onclick=async()=>{open("ovMenu");try{const u=await navigator.storage.estimate();$("usage").textContent=`${algs.length} capture${algs.length>1?"s":""} · environ ${(u.usage/1048576).toFixed(1)} Mo utilisés`}catch(e){$("usage").textContent=algs.length+" captures"}};
@@ -462,6 +495,318 @@ $("imp").onchange=async e=>{
   e.target.value="";
 };
 
+/* ---------- Glossaire ---------- */
+const G3=[
+ {k:"CFOP",f:"Cross, F2L, OLL, PLL",d:"La méthode la plus utilisée en 3x3 : croix, deux premières couches, orientation puis permutation de la dernière couche."},
+ {k:"Croix",a:["Cross"],d:"Première étape du CFOP : les 4 arêtes de la face du bas, bien placées autour du centre. Elle se planifie pendant les 15 s d'inspection."},
+ {k:"F2L",f:"First Two Layers",n:"41 cas",d:"Insère ensemble une paire coin + arête dans chacun des 4 emplacements, pour finir les deux premières couches."},
+ {k:"F2L avancé",d:"Les mêmes cas résolus depuis d'autres emplacements (arrière, gauche), les paires mal orientées, l'utilisation d'un emplacement libre et l'anticipation de la paire suivante."},
+ {k:"OLL",f:"Orientation of the Last Layer",n:"57 cas",d:"Oriente toute la dernière couche en un algo : la face du haut devient d'une seule couleur."},
+ {k:"2-look OLL",n:"une dizaine d'algos",d:"OLL en deux étapes : orienter les arêtes (croix du haut), puis les coins (7 cas). Version d'apprentissage de l'OLL."},
+ {k:"PLL",f:"Permutation of the Last Layer",n:"21 cas",d:"Déplace les pièces de la dernière couche, déjà orientée, pour finir le cube. Les cas portent des lettres : A, E, F, G, H, J, N, R, T, U, V, Y, Z."},
+ {k:"2-look PLL",n:"6 algos",d:"PLL en deux étapes : permuter les coins (2 algos), puis les arêtes (Ua, Ub, H, Z)."},
+ {k:"EPLL",f:"Edge PLL",n:"4 cas",d:"Les PLL qui ne déplacent que des arêtes : Ua, Ub, H et Z."},
+ {k:"COLL",f:"Corners of the Last Layer",n:"42 cas",d:"Quand les arêtes du haut sont déjà orientées, oriente et permute les coins en un algo en gardant les arêtes : il ne reste qu'une EPLL."},
+ {k:"ZBLL",f:"Zborowski-Bruchem Last Layer",n:"472 cas",d:"Résout toute la dernière couche en un seul algo quand ses arêtes sont orientées. On l'apprend par sous-ensembles (T, U, L, H, Pi, S, AS)."},
+ {k:"ZBLS",a:["ZBF2L"],f:"Zborowski-Bruchem Last Slot",d:"Insère la dernière paire F2L tout en orientant les arêtes du haut, pour enchaîner sur une ZBLL ou une COLL."},
+ {k:"WV",f:"Winter Variation",n:"27 cas",d:"Insère la dernière paire, déjà formée et placée au-dessus de son emplacement, en orientant tous les coins du haut : l'OLL est sautée si les arêtes étaient orientées."},
+ {k:"VLS",f:"Valk Last Slot",n:"432 cas",d:"Généralise la WV à beaucoup plus de situations de dernière paire. Ensemble très avancé."},
+ {k:"OLLCP",f:"OLL + Corner Permutation",n:"331 cas",d:"Fait l'OLL en permutant aussi les coins : la PLL qui suit est forcément une EPLL."},
+ {k:"CMLL",f:"Corners of the Last Layer, M-slice libre",n:"42 cas",d:"Étape de la méthode Roux : résout les coins du haut sans se soucier de la tranche du milieu."}
+];
+const GL={
+ "333":G3,"333oh":G3.concat([{k:"OH",f:"One-Handed",d:"Résolution à une seule main. Les algos sont choisis pour éviter F et B, peu pratiques à une main (privilégier R, U, r)."}]),
+ "222":[
+  {k:"Ortega",d:"Méthode : une face (pas une couche complète), puis OLL (7 cas) pour la face opposée, puis PBL (5 cas) qui finit les deux couches."},
+  {k:"PBL",f:"Permutation of Both Layers",n:"5 cas",d:"Permute en même temps les coins du haut et du bas."},
+  {k:"CLL",f:"Corners of the Last Layer",n:"42 cas",d:"Après une première couche complète, résout toute la dernière couche en un algo."},
+  {k:"EG",f:"Eric Limeback & Gunnar Krig",n:"CLL + EG-1 + EG-2 = 126 cas",d:"Résout le 2x2 en un algo à partir de n'importe quelle première face, quelle que soit la permutation de cette face."},
+  {k:"EG-1",n:"42 cas",d:"Comme la CLL, mais la face du bas a deux coins voisins échangés : l'algo règle les deux couches."},
+  {k:"EG-2",n:"42 cas",d:"Comme EG-1, mais avec deux coins échangés en diagonale sur la face du bas."},
+  {k:"LEG-1",d:"Ensemble avancé dérivé d'EG-1, pour d'autres premières faces : il finit aussi le cube en un seul algo."},
+  {k:"TCLL",f:"Twisted CLL",d:"La première couche est faite avec un coin tordu. L'algo corrige ce coin et résout la dernière couche. Deux ensembles, TCLL+ et TCLL−, selon le sens de torsion."}],
+ "444":[
+  {k:"Réduction",d:"Méthode des grands cubes : on résout les centres, on appaire les arêtes, puis on finit comme un 3x3."},
+  {k:"Centres",d:"Les 6 centres de 4 pièces. En général, deux centres opposés d'abord, puis les 4 autres."},
+  {k:"Appairage d'arêtes",a:["Arêtes","Edge pairing"],d:"Réunir les deux moitiés de chaque arête (les « wings ») pour former des arêtes de 3x3. Méthodes : 3-2-3, 6-6, freeslice."},
+  {k:"Yau",d:"Réduction très utilisée : 2 centres opposés, 3 arêtes de la croix, les 4 derniers centres, puis appairage 3-2-3 et 3x3."},
+  {k:"Parité OLL",d:"Une seule arête semble retournée dans la dernière couche, ce qui est impossible sur un 3x3. Un algo long retourne une arête double."},
+  {k:"Parité PLL",d:"Deux arêtes (ou deux coins) semblent échangées en fin de résolution. Un algo dédié les remet en place."}],
+ "555":[
+  {k:"Centres",d:"Centres de 9 pièces. On résout d'abord deux centres opposés, puis les autres, souvent par barres de 3."},
+  {k:"Arêtes",a:["Tredges"],d:"Former des arêtes de 3 pièces (« tredges ») avant de finir comme un 3x3."},
+  {k:"L2E",f:"Last Two Edges",d:"L'appairage des deux dernières arêtes, l'étape la plus délicate du 5x5."},
+  {k:"Parités L2E",d:"Au moment des deux dernières arêtes, une parité d'arête peut apparaître : un algo dédié la corrige."}],
+ "666":[
+  {k:"Centres",d:"Centres de 16 pièces, construits par barres. Étape la plus longue."},
+  {k:"Arêtes",d:"Appairer les 4 pièces de chaque arête, souvent deux par deux."},
+  {k:"Parités",d:"Comme sur le 4x4 : parités OLL et PLL possibles en fin de résolution."}],
+ "777":[
+  {k:"Centres",d:"Centres de 25 pièces, construits par barres."},
+  {k:"Arêtes",d:"Appairer les 5 pièces de chaque arête."},
+  {k:"Parités",d:"Comme sur le 5x5 : des parités peuvent apparaître à l'appairage des dernières arêtes, mais pas après la réduction."}],
+ "333bf":[
+  {k:"Mémo",d:"Mémoriser les pièces à déplacer (cibles) grâce à un lettrage, souvent Speffz : chaque autocollant a une lettre. Les paires de lettres deviennent des images ou des mots."},
+  {k:"Buffer",d:"La pièce de départ par laquelle passent tous les échanges (souvent UF pour les arêtes, UFR pour les coins)."},
+  {k:"Old Pochmann",a:["OP"],d:"Méthode débutant : une cible à la fois, échangée avec le buffer grâce à un algo de permutation (T-perm pour les arêtes, Y-perm modifié pour les coins), après des mouvements de préparation."},
+  {k:"M2",d:"Méthode pour les arêtes : buffer en DF, chaque cible est échangée par un simple M2 (avec préparation). Plus rapide que l'OP."},
+  {k:"3-style",a:["3-style coins","3-style arêtes"],d:"Résout deux cibles à la fois avec un commutateur (cycle buffer → A → B). Méthode des meilleurs blindeurs."},
+  {k:"Parité",d:"Avec un nombre impair de cibles, deux arêtes et deux coins restent échangés : un algo de parité règle le problème."},
+  {k:"Torsions et flips",d:"Coins tordus ou arêtes retournées sur place, résolus par des algos dédiés."}],
+ "333fm":[
+  {k:"Blocs",a:["Blockbuilding"],d:"Construire efficacement des blocs (2x2x2, 2x2x3, F2L-1) au lieu de suivre une méthode fixe."},
+  {k:"EO",f:"Edge Orientation",d:"Orienter toutes les arêtes au début de la solution pour simplifier la suite."},
+  {k:"DR",f:"Domino Reduction",d:"Réduire le cube pour pouvoir le finir avec seulement U, D et des demi-tours (R2, L2, F2, B2)."},
+  {k:"NISS",f:"Normal-Inverse Scramble Switch",d:"Alterner entre le mélange et son inverse : les mouvements trouvés sur l'inverse s'ajoutent, inversés, à la fin de la solution."},
+  {k:"Insertions",d:"Trouver un squelette qui laisse quelques pièces non résolues, puis insérer un commutateur au bon endroit pour les finir avec des annulations de mouvements."},
+  {k:"Fins",d:"Techniques pour terminer : dernière couche courte, commutateurs de coins ou d'arêtes, cas de 3 coins."},
+  {k:"Annulations",d:"Mouvements qui s'annulent ou se combinent entre deux étapes, pour raccourcir la solution."}],
+ "clock":[
+  {k:"Broches",a:["Pins"],d:"Les 4 boutons qui décident quelles roues tournent ensemble."},
+  {k:"Flip",d:"Retourner le Clock pour passer d'une face à l'autre."},
+  {k:"7-simul",d:"Méthode qui résout le Clock en 7 réglages, en tournant deux roues à la fois. Les valeurs se calculent pendant l'inspection."},
+  {k:"Mémo",d:"Calculer et retenir les réglages pendant les 15 s d'inspection."}],
+ "minx":[
+  {k:"Étoile",d:"Les 5 arêtes autour du premier centre, l'équivalent de la croix."},
+  {k:"F2L",d:"Les paires coin + arête autour de la première face."},
+  {k:"S2L",f:"Second to Last Layers",d:"Toutes les couches entre la F2L et la dernière face."},
+  {k:"OLL",f:"Orientation of the Last Layer",d:"Orienter la dernière face, en un algo (ensemble très grand) ou en deux étapes."},
+  {k:"2-look OLL",d:"Orienter les arêtes de la dernière face, puis ses coins."},
+  {k:"PLL",f:"Permutation of the Last Layer",d:"Permuter les pièces de la dernière face."},
+  {k:"2-look PLL",d:"Permuter les arêtes, puis les coins (ou l'inverse)."}],
+ "pyram":[
+  {k:"Pointes",a:["Tips"],d:"Les 4 petites pointes, tournées en un mouvement chacune (u, l, r, b)."},
+  {k:"L4E",f:"Last 4 Edges",d:"On construit trois centres avec leurs coins, puis on résout les 4 dernières arêtes en un algo."},
+  {k:"Top first",d:"Faire d'abord le sommet (une pointe et ses pièces), puis les arêtes restantes."},
+  {k:"L3E",f:"Last 3 Edges",d:"Après une première couche complète, les 3 dernières arêtes en un algo."},
+  {k:"1-flip",d:"La première couche est faite avec une arête retournée. L'algo la corrige en finissant le puzzle."},
+  {k:"Keyhole",d:"Construire la première couche en laissant un emplacement libre, qui sert à placer les pièces facilement."}],
+ "skewb":[
+  {k:"Premier calque",a:["Première couche","Premier calque"],d:"Résoudre une face avec ses 4 coins."},
+  {k:"Sarah intermédiaire",d:"Méthode de Sarah Strong : première couche, puis un algo selon le cas pour finir les coins et les centres."},
+  {k:"Sarah avancé",d:"Version avancée de la méthode : plus de cas reconnus, souvent à partir d'une première face seulement."},
+  {k:"L2L",f:"Last 2 Layers",d:"Tout ce qui reste après la première face, résolu en un algo."}],
+ "sq1":[
+  {k:"Slash",a:["/"],d:"Le mouvement qui fait tourner une moitié du puzzle de 180°."},
+  {k:"Cubeshape",d:"Remettre le puzzle en forme de cube depuis l'une de ses nombreuses formes."},
+  {k:"CSP",f:"Cubeshape Parity",d:"Régler la parité pendant le cubeshape, pour ne pas avoir à le faire à la fin."},
+  {k:"OBL",f:"Orientation of Both Layers",d:"Séparer les couleurs : toutes les pièces du haut en haut, celles du bas en bas."},
+  {k:"PBL",f:"Permutation of Both Layers",d:"Permuter les coins des deux couches en même temps."},
+  {k:"EP",f:"Edge Permutation",d:"Permuter les arêtes à la fin de la résolution."},
+  {k:"Parité",d:"Deux pièces semblent échangées : un algo dédié (ou la CSP) la règle."},
+  {k:"Vandenbergh",d:"Méthode courante : cubeshape, orientation, permutation des coins, permutation des arêtes, parité."}],
+ "444bf":[
+  {k:"Centres",d:"Les 24 pièces de centre, résolues par commutateurs ou par la méthode U2."},
+  {k:"Wings",d:"Les arêtes « ailes », deux par arête. Elles n'ont pas d'orientation : on les résout par commutateurs (3-style) ou par r2."},
+  {k:"Coins",d:"Comme sur le 3BLD (OP ou 3-style)."},
+  {k:"Mémo",d:"Mémo plus long qu'en 3BLD : coins, wings puis centres, souvent avec un palais mental."}],
+ "555bf":[
+  {k:"Centres X",d:"Les centres en coin (x-centres), 24 pièces."},
+  {k:"Centres +",a:["Centres T"],d:"Les centres en arête (+-centres ou t-centres), 24 pièces."},
+  {k:"Wings",d:"Les arêtes « ailes », 24 pièces, résolues par commutateurs."},
+  {k:"Midges",d:"Les arêtes du milieu, résolues comme sur le 3BLD (M2 ou 3-style)."},
+  {k:"Coins",d:"Comme sur le 3BLD."}],
+ "333mbf":[
+  {k:"Mémo",d:"Mémoriser plusieurs cubes à la suite, souvent avec un palais mental (méthode des loci)."},
+  {k:"Méthodes",d:"Le plus souvent 3-style, ou M2/OP pour limiter les erreurs."},
+  {k:"Organisation",d:"Ordre des cubes, gestion du temps (10 min par cube, 60 min au maximum), relecture du mémo."},
+  {k:"Points",d:"Le score est le nombre de cubes résolus moins le nombre de cubes ratés."}]
+};
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+function gFind(ev,name){const n=norm(name);return (GL[ev]||[]).find(g=>norm(g.k)===n||(g.a||[]).some(x=>norm(x)===n))}
+function gHTML(g){return `<div class="gl"><div class="glh"><b>${esc(g.k)}</b>${g.n?`<span>${esc(g.n)}</span>`:""}</div>${g.f?`<em>${esc(g.f)}</em>`:""}<p>${esc(g.d)}</p></div>`}
+function openGloss(){
+  const e=evOf(cur.ev),L=GL[cur.ev]||[];
+  $("glT").textContent="Glossaire · "+e.n;
+  $("glList").innerHTML=L.map(gHTML).join("")||`<p class="hint">Pas encore de termes pour cette épreuve.</p>`;
+  open("ovGl");
+}
+function subDef(){
+  const el=$("subDef");if(cur.q||cur.sub==="*"){el.hidden=true;return}
+  const g=gFind(cur.ev,cur.sub);if(!g){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=`<b>${esc(g.k)}</b>${g.f?` · ${esc(g.f)}`:""}${g.n?` · ${esc(g.n)}`:""}<br>${esc(g.d)}`;
+}
+
+/* ---------- Compte et synchronisation ---------- */
+const CFG=window.CLASSEUR_CFG||{supabaseUrl:"",supabaseKey:"",wcaClientId:""};
+const SITE="https://malko64.github.io/classeur-algos/";
+const REDIR=location.origin+location.pathname;
+const inClaude=!!window.claude;
+let sb=null,user=null,syncing=false,syncAgain=false,syncT=null,syncErr="",lastSync=0,accMode="in",accMsg="",recovering=false;
+let preferRemote=false,dels=[],setU=0,setDirty=0,lastPull=0,owner=null;
+const metaPut=(k,v)=>db?tx("meta","readwrite",s=>s.put(v,k)).catch(()=>{}):Promise.resolve();
+const metaGet=k=>db?tx("meta","readonly",s=>s.get(k)).catch(()=>undefined):Promise.resolve();
+function sched(){if(!user)return;clearTimeout(syncT);syncT=setTimeout(sync,2000)}
+function markSet(){setU=Date.now();setDirty=1;metaPut("setU",setU);metaPut("setDirty",1);sched()}
+const pending=()=>algs.filter(a=>a.dirty||!a.up).length+dels.length+(setDirty?1:0);
+function dropUrl(id){if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}}
+const viewing=()=>$("vw").classList.contains("on");
+
+function loadSB(){return new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js";s.onload=res;s.onerror=rej;document.head.append(s)})}
+async function initAuth(){
+  dels=(await metaGet("dels"))||[];setU=(await metaGet("setU"))||0;setDirty=(await metaGet("setDirty"))||0;lastPull=(await metaGet("lastPull"))||0;owner=(await metaGet("owner"))||null;
+  if(inClaude||!CFG.supabaseUrl||!CFG.supabaseKey){accUI();return}
+  try{await loadSB()}catch(e){syncErr="Service de compte injoignable (hors ligne ?)";accUI();return}
+  sb=supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;openAcc()}setTimeout(()=>setUser(s?.user||null),0)});
+  const qp=new URLSearchParams(location.search);
+  if(qp.get("code")&&qp.get("state")){
+    const ok=qp.get("state")===sessionStorage.getItem("wca-state");
+    history.replaceState(null,"",REDIR);
+    if(ok){
+      toast("Connexion WCA…");
+      try{
+        const {data,error}=await sb.functions.invoke("wca-login",{body:{code:qp.get("code"),redirect_uri:REDIR}});
+        if(error||!data||data.error)throw new Error(data?.error||error?.message||"réponse vide");
+        const r=await sb.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});if(r.error)throw r.error;
+        toast("Connecté avec la WCA");
+      }catch(e){console.warn(e);accMsg="La connexion WCA a échoué. Réessayez.";openAcc()}
+    }
+  }
+  const {data:{session}}=await sb.auth.getSession();setUser(session?.user||null);
+  addEventListener("online",sched);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sched()});
+}
+async function setUser(u){
+  const prev=user?.id;user=u;accUI();
+  if(!u||u.id===prev)return;
+  if(owner&&owner!==u.id)await wipeLocal();
+  if(owner!==u.id)preferRemote=true;
+  owner=u.id;await metaPut("owner",owner);
+  sync();
+}
+async function wipeLocal(){
+  for(const a of algs)dropUrl(a.id);
+  algs=[];if(db)await tx("algs","readwrite",s=>s.clear()).catch(()=>{});
+  dels=[];setU=0;setDirty=0;lastPull=0;
+  for(const e of EV)subs[e.id]=e.s.slice();shown=EV.map(e=>e.id);hid={};
+  for(const [k,v] of [["dels",[]],["setU",0],["setDirty",0],["lastPull",0],["subs",subs],["shown",shown],["hid",hid]])await metaPut(k,v);
+  try{localStorage.removeItem("ca-shown");localStorage.removeItem("ca-hid")}catch(e){}
+  if(viewing())closeView();render();
+}
+async function applySettings(r,merge){
+  if(r.subs&&typeof r.subs==="object")for(const k in r.subs)if(subs[k]&&Array.isArray(r.subs[k])){const v=r.subs[k].map(String);subs[k]=merge?v.concat(subs[k].filter(n=>!v.includes(n))):v}
+  if(Array.isArray(r.shown)){const v=r.shown.filter(id=>evOf(id));if(v.length)shown=v}
+  if(r.hid&&typeof r.hid==="object")hid=r.hid;
+  setU=r.updated_at;setDirty=0;
+  for(const [k,v] of [["subs",subs],["shown",shown],["hid",hid],["setU",setU],["setDirty",0]])await metaPut(k,v);
+  try{localStorage.setItem("ca-shown",JSON.stringify(shown));localStorage.setItem("ca-hid",JSON.stringify(hid))}catch(e){}
+}
+async function sync(){
+  if(!sb||!user||!db)return;
+  if(syncing){syncAgain=true;return}
+  if(!navigator.onLine){syncErr="Hors ligne : la synchronisation reprendra au retour du réseau.";accUI();return}
+  syncing=true;syncErr="";accUI();
+  const uid=user.id,bk=sb.storage.from("captures");
+  try{
+    for(const id of dels.slice()){
+      const {error}=await sb.from("algs").update({deleted:true,updated_at:Date.now()}).eq("user_id",uid).eq("id",id);if(error)throw error;
+      await bk.remove([`${uid}/${id}`]);
+      dels=dels.filter(x=>x!==id);await metaPut("dels",dels);
+    }
+    for(const a of algs.filter(a=>a.dirty||!a.up)){
+      if(!a.up){const {error}=await bk.upload(`${uid}/${a.id}`,a.blob,{upsert:true,contentType:a.blob.type||"image/jpeg"});if(error)throw error}
+      const u=a.u||a.t||Date.now();
+      const {error}=await sb.from("algs").upsert({user_id:uid,id:a.id,ev:a.ev,sub:a.sub,name:a.name||"",note:a.note||"",st:a.st||0,t:a.t||u,updated_at:u,deleted:false},{onConflict:"user_id,id"});if(error)throw error;
+      a.up=1;if((a.u||u)===u){a.dirty=0;a.u=u}
+      if(algs.includes(a))await putRaw(a);
+    }
+    const {data:rs,error:e3}=await sb.from("settings").select("*").eq("user_id",uid).maybeSingle();if(e3)throw e3;
+    if(rs&&(rs.updated_at>setU||preferRemote)){const m=preferRemote;await applySettings(rs,m);if(m)markSet()}
+    else if(setDirty||!rs){
+      const u=setU||Date.now();
+      const {error}=await sb.from("settings").upsert({user_id:uid,subs,shown,hid,updated_at:u},{onConflict:"user_id"});if(error)throw error;
+      if(setU===u||!setU){setU=u;setDirty=0;await metaPut("setU",u);await metaPut("setDirty",0)}
+    }
+    preferRemote=false;
+    let more=true;
+    while(more){
+      const {data:rows,error:e4}=await sb.from("algs").select("*").eq("user_id",uid).gt("srv",lastPull).order("srv").limit(200);if(e4)throw e4;
+      for(const r of rows){
+        const loc=algs.find(a=>a.id===r.id);
+        if(r.deleted){if(loc){await delRaw(r.id);algs=algs.filter(a=>a!==loc);dropUrl(r.id)}}
+        else if(loc){if(!loc.dirty&&r.updated_at>(loc.u||0)){Object.assign(loc,{ev:r.ev,sub:r.sub,name:r.name,note:r.note,st:r.st,u:r.updated_at,up:1});await putRaw(loc)}}
+        else{
+          const {data:blob,error}=await bk.download(`${uid}/${r.id}`);if(error)throw error;
+          const a={id:r.id,ev:r.ev,sub:r.sub,name:r.name,note:r.note,st:r.st,t:r.t,u:r.updated_at,blob,up:1,dirty:0};
+          await putRaw(a);algs.push(a);
+        }
+        lastPull=Math.max(lastPull,r.srv);await metaPut("lastPull",lastPull);
+      }
+      more=rows.length===200;
+    }
+    lastSync=Date.now();
+  }catch(e){console.warn(e);syncErr="Synchronisation interrompue : "+(e?.message||e)+". Nouvel essai bientôt.";clearTimeout(syncT);syncT=setTimeout(sync,30000)}
+  syncing=false;accUI();if(!viewing())render();
+  if(syncAgain){syncAgain=false;sched()}
+}
+
+/* Écran du compte */
+const FR={"Invalid login credentials":"E-mail ou mot de passe incorrect.","User already registered":"Un compte existe déjà avec cet e-mail : connectez-vous.","Email not confirmed":"Confirmez d'abord votre e-mail avec le lien reçu.","Unable to validate email address: invalid format":"Adresse e-mail invalide."};
+const frErr=e=>{const m=e?.message||String(e);if(/at least 6|should be at least/i.test(m))return"Mot de passe trop court (6 caractères minimum).";if(/rate limit/i.test(m))return"Trop de tentatives, réessayez dans quelques minutes.";return FR[m]||m};
+function ago(t){const s=Math.round((Date.now()-t)/1000);return s<60?"à l'instant":s<3600?`il y a ${Math.round(s/60)} min`:`à ${new Date(t).toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digit"})}`}
+function accState(){return inClaude?"claude":!CFG.supabaseUrl?"off":!sb?"err":recovering?"rec":user?"in":"out"}
+let lastAccState="";
+function accUI(){
+  const b=$("bAcc");b.className="ib acc "+(user?(syncing?"busy":syncErr?"bad":"ok"):"");
+  b.setAttribute("aria-label",user?"Mon compte (connecté)":"Compte et synchronisation");
+  const st=accState(),body=$("accBody");
+  if(st!==lastAccState||st==="in"||st==="err"){lastAccState=st;body.innerHTML=accHTML(st)}
+  const m=$("accMsg");if(m){m.textContent=accMsg;m.hidden=!accMsg}
+}
+function accHTML(st){
+  const intro=`<p style="margin:0 0 12px">Un compte sauvegarde vos classeurs en ligne et les synchronise entre votre téléphone, votre tablette et votre ordinateur.</p>`;
+  if(st==="claude")return intro+`<p>Les comptes fonctionnent sur la version web de l'application :</p><p><a href="${SITE}">${SITE.replace("https://","")}</a></p><p class="hint">Ici, vos captures restent sur cet appareil.</p>`;
+  if(st==="off")return intro+`<p class="hint" style="font-size:14px">La synchronisation n'est pas encore activée sur ce site. Vos captures restent sur cet appareil.</p>`;
+  if(st==="err")return intro+`<p class="hint" style="font-size:14px">${esc(syncErr||"Service indisponible.")}</p>`;
+  if(st==="rec")return `<form id="fRec"><label class="f" for="rPw">Nouveau mot de passe</label><input class="in" id="rPw" type="password" minlength="6" autocomplete="new-password" required><p class="hint" id="accMsg" hidden></p><div class="acts"><button class="btn p">Enregistrer</button></div></form>`;
+  if(st==="in"){
+    const md=user.user_metadata||{},who=md.wca_id||md.provider_wca?`${md.name||"Compte WCA"}${md.wca_id?` · ${md.wca_id}`:""}`:user.email;
+    const p=pending();
+    const stat=syncing?"Synchronisation en cours…":syncErr?syncErr:lastSync?`Synchronisé ${ago(lastSync)}`+(p?` · ${p} modification${p>1?"s":""} en attente`:""):"En attente de synchronisation";
+    return `<div class="who"><span class="av">${esc((md.name||user.email||"?").trim().charAt(0).toUpperCase())}</span><div><b>${esc(who)}</b><small>${esc(stat)}</small></div></div>
+    <p class="hint" style="font-size:14px">${algs.length} capture${algs.length>1?"s":""} dans ce classeur.</p><p class="hint" id="accMsg" hidden></p>
+    <div class="acts"><button class="btn" id="aOut">Se déconnecter</button><button class="btn p" id="aSync"${syncing?" disabled":""}>Synchroniser</button></div>`;
+  }
+  return intro+`<div class="seg" id="aMode"><button type="button" data-m="in" aria-pressed="${accMode==="in"}">Se connecter</button><button type="button" data-m="up" aria-pressed="${accMode==="up"}">Créer un compte</button></div>
+  <form id="fAcc"><label class="f" for="aMail">E-mail</label><input class="in" id="aMail" type="email" autocomplete="email" required>
+  <label class="f" for="aPw">Mot de passe</label><input class="in" id="aPw" type="password" minlength="6" autocomplete="${accMode==="up"?"new-password":"current-password"}" required>
+  <p class="hint" id="accMsg" hidden></p>
+  <div class="acts"><button class="btn p" id="aGo">${accMode==="up"?"Créer mon compte":"Se connecter"}</button></div>
+  ${accMode==="in"?`<button type="button" class="lnk" id="aForgot">Mot de passe oublié ?</button>`:""}</form>
+  ${CFG.wcaClientId?`<div class="or"><span>ou</span></div><button class="btn wca" id="aWca"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4" fill="#029347"/><path d="M6 7l2 10 2-6 2 6 2-10" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="18" cy="8" r="2" fill="#ffd313"/></svg>Se connecter avec la WCA</button><p class="hint">Utilise votre compte worldcubeassociation.org et votre WCA ID.</p>`:""}`;
+}
+function openAcc(){accUI();open("ovAcc")}
+$("bAcc").onclick=openAcc;
+$("accBody").addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.m){accMode=t.dataset.m;accMsg="";lastAccState="";accUI();return}
+  if(t.id==="aSync"){sync();return}
+  if(t.id==="aWca"){
+    const s=[...crypto.getRandomValues(new Uint32Array(3))].join("");try{sessionStorage.setItem("wca-state",s)}catch(x){}
+    location.href="https://www.worldcubeassociation.org/oauth/authorize?"+new URLSearchParams({client_id:CFG.wcaClientId,redirect_uri:REDIR,response_type:"code",scope:"public",state:s});return}
+  if(t.id==="aForgot"){
+    const m=$("aMail").value.trim();if(!m){accMsg="Saisissez d'abord votre e-mail.";accUI();return}
+    const {error}=await sb.auth.resetPasswordForEmail(m,{redirectTo:REDIR});accMsg=error?frErr(error):"Un e-mail pour choisir un nouveau mot de passe vous a été envoyé.";accUI();return}
+  if(t.id==="aOut"){
+    await sync();const p=pending();
+    if(!await ask("Se déconnecter ?",(p?`${p} modification${p>1?"s":""} n'${p>1?"ont":"a"} pas encore pu être envoyée${p>1?"s":""} et ser${p>1?"ont":"a"} perdue${p>1?"s":""}. `:"Tout est sauvegardé dans votre compte. ")+"Les captures seront retirées de cet appareil ; elles reviendront à la prochaine connexion.","Se déconnecter"))return;
+    await sb.auth.signOut();user=null;owner=null;accMode="in";await metaPut("owner",null);await wipeLocal();lastAccState="";accUI();toast("Déconnecté")}
+});
+$("accBody").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(e.target.id==="fRec"){const {error}=await sb.auth.updateUser({password:$("rPw").value});if(error){accMsg=frErr(error);accUI();return}recovering=false;accMsg="";lastAccState="";accUI();toast("Mot de passe modifié");return}
+  const email=$("aMail").value.trim(),password=$("aPw").value,btn=$("aGo");btn.disabled=true;accMsg="";
+  try{
+    if(accMode==="up"){
+      const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:REDIR}});if(error)throw error;
+      if(!data.session){accMsg="Compte créé. Ouvrez le lien reçu par e-mail pour le confirmer, puis connectez-vous ici.";accMode="in";lastAccState="";accUI();$("aMail").value=email;return}
+    }else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
+    accMsg="";close("ovAcc");toast("Connecté");
+  }catch(err){accMsg=frErr(err);const m=$("accMsg");if(m){m.textContent=accMsg;m.hidden=false}}
+  if(btn.isConnected)btn.disabled=false;
+});
+
 /* ---------- Boot ---------- */
 render();
 (async()=>{
@@ -476,6 +821,7 @@ render();
     navigator.storage?.persist?.().catch(()=>{});
   }catch(e){$("warn").classList.add("on")}
   render();
+  initAuth().catch(e=>console.warn(e));
 })();
 (async()=>{try{downloads=await window.claude?.use?.("downloads")}catch(e){}})();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
