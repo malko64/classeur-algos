@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classeur d'algos</title>
+<meta name="claude:search" content="Application mobile pour ranger ses algorithmes de speedcubing sous forme de captures d'écran, classées par épreuve officielle WCA (3x3, 2x2, 4x4, Pyraminx, Skewb, Square-1, Mégaminx, Clock, blindfold…) et par sous-catégorie comme OLL, PLL, F2L ou CLL. On choisit les épreuves et sous-catégories à afficher, on ajoute des images depuis la galerie ou par copier-coller, on les nomme, on marque celles qu'on connaît et on les feuillette en plein écran. Une sorte d'album photo ou de classeur de fiches pour cubeurs.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#15161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Algos">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for cubers, quick and tactile on a phone
+   IDEA a binder of algorithm sheets, with tabs coloured like cube stickers
+   PICTURE the grid of the person's own screenshots, large, under the tabs
+   COLOUR white/near-black ground, sticker colours on tabs, cube red as accent
+   TYPE Archivo 800 + Inter
+   LAYOUT top bar, event tabs, subcategory chips, image grid, floating add button; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#15161a,#f1f1f3);--mut:light-dark(#62656e,#a4a7b0);--line:light-dark(#e3e4e8,#2a2c33);--card:light-dark(#f4f5f7,#1c1d23);--acc:#e8322b;--ok:#119a4b;--mid:#f2a900}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left)) 0}
+.top{display:flex;align-items:center;gap:10px;max-width:1240px;margin:0 auto}
+h1{font:800 24px/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0;flex:1;display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;flex:none}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.ib svg{width:22px;height:22px}
+.search{max-width:1240px;margin:8px auto 0;display:none}
+.search.on{display:block}
+.search input{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0;max-width:1240px;margin:0 auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
+.tab i{width:18px;height:18px;border-radius:5px;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.tab b{font-weight:500;color:var(--mut);font-size:13px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-pressed=true] b{color:inherit;opacity:.7}
+.tab.cfg{padding:0 14px;color:var(--mut);border-style:dashed;background:transparent}
+.evl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.evl label{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-weight:500}
+.evl label:has(input:checked){border-color:var(--ink)}
+.evl input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.evl i{width:16px;height:16px;border-radius:4px;flex:none}
+.evl span{flex:1}.evl em{font-style:normal;color:var(--mut);font-size:13px}
+.mrow.off span{color:var(--mut);text-decoration:line-through}
+main{max-width:1240px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left)) 120px}
+.evh{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.evh h2{font:800 clamp(28px,6vw,40px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0;flex:1}
+.evh small{color:var(--mut);font-size:14px}
+.subs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.chip{height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:transparent;font-weight:500;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.ghost{border-style:dashed;color:var(--mut)}
+.filt{display:flex;gap:6px;margin:-4px 0 16px;flex-wrap:wrap}
+.filt button{height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.filt button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);padding:0;text-align:left;display:flex;flex-direction:column}
+.card .im{aspect-ratio:3/4;background:#fff;display:block;width:100%;object-fit:contain}
+.card .cap{padding:8px 10px;display:flex;align-items:center;gap:8px}
+.card .cap span{flex:1;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .cap em{font-style:normal;color:var(--mut);font-size:13px;display:block;font-weight:400}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid var(--mut)}
+.dot.s1{background:var(--mid);border-color:var(--mid)}.dot.s2{background:var(--ok);border-color:var(--ok)}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:36px 20px;text-align:center;color:var(--mut)}
+.empty svg{width:120px;height:120px;display:block;margin:0 auto 12px}
+.empty strong{display:block;color:var(--ink);font:700 20px Archivo,sans-serif;margin-bottom:4px}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));height:60px;padding:0 22px 0 18px;border-radius:30px;border:0;background:var(--acc);color:#fff;font:700 17px Archivo,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(232,50,43,.35);z-index:6}
+.fab svg{width:24px;height:24px}
+.warn{background:#fff4d6;color:#5a4300;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px;display:none}
+.warn.on{display:block}
+.ov{position:fixed;inset:0;background:rgba(10,10,14,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:20px 20px 0 0;padding:18px max(18px,env(safe-area-inset-left)) max(22px,env(safe-area-inset-bottom))}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:20px}}
+.sheet h3{font:800 24px/1.1 Archivo,sans-serif;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.sheet h3 span{flex:1}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+.in{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px}
+textarea.in{min-height:80px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
+.btn{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 18px;font-weight:600}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.d{color:var(--acc)}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.acts .btn{flex:1 1 auto}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;border:2px dashed var(--line);border-radius:14px;min-height:96px;color:var(--mut);font-weight:600;cursor:pointer;text-align:center;padding:12px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.paste{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;color:var(--mut);font-size:15px;outline-offset:2px;-webkit-user-select:text;user-select:text;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.paste:focus{border-color:var(--acc);color:var(--ink)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:10px}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.hint{color:var(--mut);font-size:13px;margin:6px 0 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;height:44px;border:0;background:var(--card);font-size:14px;font-weight:500;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.vw{position:fixed;inset:0;z-index:30;background:#0d0e12;color:#f1f1f3;display:none;flex-direction:column}
+.vw.on{display:flex}
+.vbar{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px}
+.vbar .ib{background:#1e2027;border-color:#2c2e36;color:#fff}
+.vbar div{flex:1;overflow:hidden}
+.vbar strong{display:block;font:700 18px Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbar small{color:#a4a7b0;font-size:13px}
+.strip{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:8px}
+.slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;background:#fff}
+.vfoot{padding:10px 12px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.vfoot p{margin:0;color:#d6d7dc;font-size:15px;white-space:pre-wrap}
+.vfoot .seg{border-color:#2c2e36}.vfoot .seg button{background:#1e2027;color:#ddd;border-color:#2c2e36}
+.vfoot .seg button[aria-pressed=true]{background:#fff;color:#111}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mrow span{flex:1;font-weight:500}
+.mrow em{font-style:normal;color:var(--mut);font-size:14px}
+.mrow .ib{width:40px;height:40px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.strip{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1><svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#15161a"/><g id="st"><rect x="3" y="3" width="7" height="7" rx="1.6" fill="#e8322b"/><rect x="11.5" y="3" width="7" height="7" rx="1.6" fill="#fff"/><rect x="20" y="3" width="7" height="7" rx="1.6" fill="#1d5fd6"/><rect x="3" y="11.5" width="7" height="7" rx="1.6" fill="#f7d417"/><rect x="11.5" y="11.5" width="7" height="7" rx="1.6" fill="#119a4b"/><rect x="20" y="11.5" width="7" height="7" rx="1.6" fill="#ff7a1a"/><rect x="3" y="20" width="7" height="7" rx="1.6" fill="#fff"/><rect x="11.5" y="20" width="7" height="7" rx="1.6" fill="#e8322b"/><rect x="20" y="20" width="7" height="7" rx="1.6" fill="#f7d417"/></g></svg>Classeur d'algos</h1>
+    <button class="ib" id="bSearch" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.5-4.5"/></svg></button>
+    <button class="ib" id="bMenu" aria-label="Sauvegarde et réglages"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </div>
+  <div class="search" id="sWrap"><input id="q" type="search" placeholder="Rechercher un nom ou une note (ex. PLL Ua, sune)" autocomplete="off"></div>
+  <nav class="tabs" id="tabs" aria-label="Épreuves WCA"></nav>
+</header>
+<main>
+  <div class="warn" id="warn">Ce navigateur bloque le stockage : vos captures ne seront pas gardées après fermeture. Ouvrez le lien dans Safari ou Chrome, hors navigation privée.</div>
+  <div class="evh"><h2 id="evName">3x3x3</h2><small id="evCount"></small></div>
+  <div class="subs" id="subs"></div>
+  <div class="filt" id="filt"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<button class="fab" id="bAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter</button>
+
+<div class="ov" id="ovAdd"><form class="sheet" id="fAdd">
+  <h3><span id="addT">Ajouter des captures</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
+  <div id="pickBox"><label class="pick" for="files"><input type="file" id="files" accept="image/*" multiple><span id="pickTxt">Choisir une ou plusieurs captures d'écran</span></label>
+  <div class="row" style="margin-top:8px"><div class="paste" id="pasteZone" contenteditable="true" role="textbox" aria-label="Zone de collage" inputmode="none">Appui long ici, puis Coller</div><button type="button" class="btn" id="bPaste" style="flex:0 0 auto">Coller</button></div>
+  <div class="thumbs" id="thumbs"></div></div>
+  <div class="row">
+    <div><label class="f" for="aEv">Épreuve</label><select class="in" id="aEv"></select></div>
+    <div><label class="f" for="aSub">Sous-catégorie</label><select class="in" id="aSub"></select></div>
+  </div>
+  <input class="in" id="aNew" placeholder="Nom de la nouvelle sous-catégorie" maxlength="40" hidden style="margin-top:10px">
+  <label class="f" for="aName">Nom</label>
+  <input class="in" id="aName" placeholder="ex. T-perm, OLL 27, Sune">
+  <p class="hint" id="nameHint">Avec plusieurs images, elles seront numérotées : Nom 1, Nom 2…</p>
+  <label class="f" for="aNote">Note (algo écrit, astuce, doigté…)</label>
+  <textarea class="in" id="aNote" placeholder="R U R' U' R' F R2 U' R' U' R U R' F'"></textarea>
+  <label class="f">Statut</label>
+  <div class="seg" id="aSt"><button type="button" data-s="0" aria-pressed="true">À apprendre</button><button type="button" data-s="1">En cours</button><button type="button" data-s="2">Maîtrisé</button></div>
+  <div class="acts"><button type="button" class="btn d" id="bDel" hidden>Supprimer</button><button type="submit" class="btn p" id="bSave">Enregistrer</button></div>
+</form></div>
+
+<div class="ov" id="ovSub"><div class="sheet">
+  <h3><span id="subT">Sous-catégories</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
+  <p class="hint" style="font-size:14px;margin:0 0 6px">L'œil masque une sous-catégorie sans effacer ses captures.</p><div id="subList"></div>
+  <form class="row" id="fSub" style="margin-top:14px"><input class="in" id="newSub" placeholder="Nouvelle sous-catégorie" maxlength="40"><button class="btn p" style="flex:0 0 auto">Ajouter</button></form>
+</div></div>
+
+<div class="ov" id="ovMenu"><div class="sheet">
+  <h3><span>Sauvegarde</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
+  <p style="margin:0 0 6px">Vos captures restent <b>sur cet appareil</b>, dans ce navigateur. Personne d'autre ne les voit.</p>
+  <p class="hint" style="font-size:14px">Pour les garder en cas de changement de téléphone ou de nettoyage du navigateur, exportez une sauvegarde, puis importez-la ailleurs.</p>
+  <p id="usage" class="hint" style="font-size:14px"></p>
+  <div class="acts"><button class="btn" id="bExp">Exporter une sauvegarde</button>
+  <label class="btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Importer<input type="file" id="imp" accept=".json,application/json" style="position:absolute;opacity:0;width:1px"></label></div>
+  <p class="hint" id="expNote" hidden>L'export n'est pas disponible dans cette vue. Ouvrez la page dans le navigateur de votre téléphone.</p>
+</div></div>
+
+<div class="ov" id="ovEv"><div class="sheet">
+  <h3><span id="evT">Mes épreuves</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
+  <p class="hint" style="font-size:14px;margin:0 0 12px">Cochez les épreuves à afficher en onglets. Les captures des épreuves masquées sont gardées et restent trouvables par la recherche.</p>
+  <div class="evl" id="evList"></div>
+  <div class="acts"><button class="btn" id="evAll">Tout cocher</button><button class="btn p" id="evOk">Valider</button></div>
+</div></div>
+<div class="ov" id="ovAsk"><div class="sheet"><h3 id="askT"></h3><p id="askP" style="margin:0"></p>
+<div class="acts"><button class="btn" id="askNo">Annuler</button><button class="btn p" id="askYes">Confirmer</button></div></div></div>
+
+<div class="vw" id="vw" role="dialog" aria-label="Visionneuse">
+  <div class="vbar"><button class="ib" id="vClose" aria-label="Fermer">✕</button><div><strong id="vName"></strong><small id="vPos"></small></div>
+  <button class="ib" id="vPrev" aria-label="Précédent">‹</button><button class="ib" id="vNext" aria-label="Suivant">›</button><button class="ib" id="vEdit" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
+  <div class="strip" id="strip"></div>
+  <div class="vfoot"><p id="vNote"></p><div class="seg" id="vSt"><button data-s="0">À apprendre</button><button data-s="1">En cours</button><button data-s="2">Maîtrisé</button></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const EV=[
+ {id:"333",n:"3x3x3",c:"#e8322b",s:["F2L","F2L avancé","OLL","PLL","Croix","COLL","ZBLL","WV","VLS","OLLCP"]},
+ {id:"222",n:"2x2x2",c:"#1d5fd6",s:["Ortega","CLL","EG-1","EG-2","LEG-1","TCLL"]},
+ {id:"444",n:"4x4x4",c:"#119a4b",s:["Centres","Appairage d'arêtes","Parité OLL","Parité PLL","Yau"]},
+ {id:"555",n:"5x5x5",c:"#ff7a1a",s:["Centres","Arêtes","Parités L2E"]},
+ {id:"666",n:"6x6x6",c:"#8b5cf6",s:["Centres","Arêtes","Parités"]},
+ {id:"777",n:"7x7x7",c:"#0ea5a4",s:["Centres","Arêtes","Parités"]},
+ {id:"333bf",n:"3x3x3 à l'aveugle",c:"#334155",s:["M2","Old Pochmann","3-style coins","3-style arêtes","Parité","Mémo"]},
+ {id:"333fm",n:"Fewest Moves",c:"#a16207",s:["Blocs","Insertions","NISS","Fins"]},
+ {id:"333oh",n:"3x3x3 à une main",c:"#db2777",s:["F2L","OLL","PLL","COLL","ZBLL"]},
+ {id:"clock",n:"Clock",c:"#64748b",s:["7-simul","Flip","Mémo"]},
+ {id:"minx",n:"Mégaminx",c:"#16a34a",s:["S2L","OLL","PLL","2-look OLL","2-look PLL"]},
+ {id:"pyram",n:"Pyraminx",c:"#f7c300",s:["L4E","Top first","1-flip","Keyhole","L3E"]},
+ {id:"skewb",n:"Skewb",c:"#ea580c",s:["Sarah intermédiaire","Sarah avancé","Premier calque","L2L"]},
+ {id:"sq1",n:"Square-1",c:"#0f172a",s:["Cubeshape","CSP","OBL","PBL","EP","Parité"]},
+ {id:"444bf",n:"4x4x4 à l'aveugle",c:"#475569",s:["Centres","Wings","Coins","Mémo"]},
+ {id:"555bf",n:"5x5x5 à l'aveugle",c:"#52525b",s:["Centres X","Centres +","Wings","Midges","Coins"]},
+ {id:"333mbf",n:"Multi-blind",c:"#1e293b",s:["Mémo","Méthodes","Organisation"]}
+];
+const ST=["À apprendre","En cours","Maîtrisé"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const coll=new Intl.Collator("fr",{numeric:true,sensitivity:"base"});
+let shown=EV.map(e=>e.id),hid={},firstRun=false,algs=[],subs={},cur={ev:"333",sub:"*",st:"*",q:""},urls=new Map(),db=null,pend=[],editing=null,aSt=0,vList=[],vIdx=0;
+for(const e of EV)subs[e.id]=e.s.slice();
+try{const v=JSON.parse(localStorage.getItem("ca-shown")||"null");if(Array.isArray(v)&&v.length)shown=v;hid=JSON.parse(localStorage.getItem("ca-hid")||"{}")||{}}catch(e){}
+try{const p=JSON.parse(localStorage.getItem("ca-ui")||"{}");if(EV.some(e=>e.id===p.ev))cur.ev=p.ev}catch(e){}
+
+/* ---------- IndexedDB ---------- */
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("classeur-algos",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("algs",{keyPath:"id"});d.createObjectStore("meta")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode),s=t.objectStore(store);let out;const r=fn(s);if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const put=a=>db?tx("algs","readwrite",s=>s.put(a)):Promise.resolve();
+const del=id=>db?tx("algs","readwrite",s=>s.delete(id)):Promise.resolve();
+const saveSubs=()=>db?tx("meta","readwrite",s=>s.put(subs,"subs")):Promise.resolve();
+const saveMeta=(k,v)=>{try{localStorage.setItem("ca-"+k,JSON.stringify(v))}catch(e){}return db?tx("meta","readwrite",s=>s.put(v,k)).catch(()=>{}):Promise.resolve()};
+const isHid=(ev,n)=>(hid[ev]||[]).includes(n);
+
+function url(a){if(!urls.has(a.id))urls.set(a.id,URL.createObjectURL(a.blob));return urls.get(a.id)}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
+function ask(title,text,yes="Confirmer"){return new Promise(r=>{$("askT").textContent=title;$("askP").textContent=text;$("askYes").textContent=yes;open("ovAsk");$("askYes").onclick=()=>{close("ovAsk");r(true)};$("askNo").onclick=()=>{close("ovAsk");r(false)}})}
+function open(id){$(id).classList.add("on")}
+function close(id){$(id).classList.remove("on")}
+document.querySelectorAll(".ov").forEach(o=>{o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-close]"))close(o.id)})});
+
+/* ---------- Image compression ---------- */
+async function shrink(file){
+  try{
+    const bmp=await createImageBitmap(file);const m=1600,k=Math.min(1,m/Math.max(bmp.width,bmp.height));
+    if(k===1&&file.size<600000)return file;
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",.88));
+  }catch(e){return file}
+}
+
+/* ---------- Render ---------- */
+const evOf=id=>EV.find(e=>e.id===id);
+function counts(){const m={};for(const a of algs)m[a.ev]=(m[a.ev]||0)+1;return m}
+function render(){
+  const cn=counts();
+  if(!shown.includes(cur.ev))cur.ev=shown[0]||EV[0].id;
+  const e=evOf(cur.ev);
+  $("tabs").innerHTML=EV.filter(x=>shown.includes(x.id)).map(x=>`<button class="tab" style="--c:${x.c}" data-ev="${x.id}" aria-pressed="${x.id===cur.ev}"><i></i>${esc(x.n)}${cn[x.id]?`<b>${cn[x.id]}</b>`:""}</button>`).join("")+`<button class="tab cfg" id="bEv">Mes épreuves</button>`;
+  const q=cur.q.trim().toLowerCase();
+  if(q){
+    $("evName").textContent="Recherche";$("subs").innerHTML="";$("filt").innerHTML="";
+    const list=algs.filter(a=>(a.name+" "+a.note+" "+a.sub+" "+evOf(a.ev).n).toLowerCase().includes(q));
+    $("evCount").textContent=list.length+" résultat"+(list.length>1?"s":"");
+    return grid(list,true);
+  }
+  $("evName").textContent=e.n;
+  const inEv=algs.filter(a=>a.ev===cur.ev);
+  const done=inEv.filter(a=>a.st===2).length;
+  $("evCount").textContent=inEv.length?`${inEv.length} capture${inEv.length>1?"s":""} · ${done} maîtrisée${done>1?"s":""}`:"";
+  const sc={};for(const a of inEv)sc[a.sub]=(sc[a.sub]||0)+1;
+  const names=subs[cur.ev].slice();for(const k in sc)if(!names.includes(k))names.push(k);
+  if(cur.sub!=="*"&&!names.includes(cur.sub))cur.sub="*";
+  $("subs").innerHTML=`<button class="chip" data-sub="*" aria-pressed="${cur.sub==="*"}">Tout</button>`+names.filter(n=>!isHid(cur.ev,n)||n===cur.sub).map(n=>`<button class="chip" data-sub="${esc(n)}" aria-pressed="${n===cur.sub}">${esc(n)}${sc[n]?` · ${sc[n]}`:""}</button>`).join("")+`<button class="chip ghost" id="bSubs">Gérer</button>`;
+  $("filt").innerHTML=inEv.length?[["*","Tous"],["0",ST[0]],["1",ST[1]],["2",ST[2]]].map(([k,l])=>`<button data-st="${k}" aria-pressed="${cur.st===k}">${l}</button>`).join(""):"";
+  let list=inEv.filter(a=>(cur.sub==="*"?!isHid(cur.ev,a.sub):a.sub===cur.sub)&&(cur.st==="*"||a.st===+cur.st));
+  grid(list,cur.sub==="*");
+  try{localStorage.setItem("ca-ui",JSON.stringify({ev:cur.ev}))}catch(e){}
+}
+function sortL(l){return l.sort((a,b)=>coll.compare(a.sub,b.sub)||coll.compare(a.name,b.name)||a.t-b.t)}
+function grid(list,showSub){
+  sortL(list);vList=list;
+  if(!list.length){
+    const e=evOf(cur.ev);
+    $("grid").innerHTML=`<div class="empty" style="grid-column:1/-1"><svg viewBox="0 0 120 120"><g transform="translate(60 62)"><path d="M0-46 40-23 0 0-40-23z" fill="${e.c}"/><path d="M-40-23 0 0v46l-40-23z" fill="${e.c}" opacity=".7"/><path d="M40-23 0 0v46l40-23z" fill="${e.c}" opacity=".45"/><path d="M-13-38.7 27-15.7M13-38.7-27-15.7M-26.7-14.3v30M-13.3-7.2v31M26.7-14.3v30M13.3-7.2v31M-40 7l40 23 40-23M-40-8l40 23 40-23" stroke="rgba(0,0,0,.35)" stroke-width="2.2" fill="none"/></g></svg><strong>${cur.q?"Aucun résultat":"Aucune capture ici"}</strong>${cur.q?"Essayez un autre mot.":"Appuyez sur « Ajouter » pour ranger vos captures d'algos dans "+esc(cur.sub==="*"?e.n:cur.sub)+"."}</div>`;return;
+  }
+  $("grid").innerHTML=list.map((a,i)=>`<button class="card" data-i="${i}"><img class="im" alt="" loading="lazy" src="${url(a)}"><div class="cap"><span>${esc(a.name||"Sans nom")}${showSub?`<em>${esc(cur.q?evOf(a.ev).n+" · ":"")}${esc(a.sub)}</em>`:""}</span><i class="dot s${a.st}" title="${ST[a.st]}"></i></div></button>`).join("");
+}
+
+/* ---------- Events ---------- */
+$("tabs").onclick=e=>{if(e.target.closest("#bEv"))return openEv();const b=e.target.closest("[data-ev]");if(!b)return;cur.ev=b.dataset.ev;cur.sub="*";cur.st="*";if(cur.q){cur.q="";$("q").value=""}render();scrollTo({top:0})};
+$("subs").onclick=e=>{if(e.target.id==="bSubs")return openSubs();const b=e.target.closest("[data-sub]");if(b){cur.sub=b.dataset.sub;render()}};
+$("filt").onclick=e=>{const b=e.target.closest("[data-st]");if(b){cur.st=b.dataset.st;render()}};
+$("grid").onclick=e=>{const b=e.target.closest("[data-i]");if(b)view(+b.dataset.i)};
+$("bSearch").onclick=()=>{const w=$("sWrap");w.classList.toggle("on");if(w.classList.contains("on"))$("q").focus();else{cur.q="";$("q").value="";render()}};
+$("q").oninput=e=>{cur.q=e.target.value;render()};
+$("bMenu").onclick=async()=>{open("ovMenu");try{const u=await navigator.storage.estimate();$("usage").textContent=`${algs.length} capture${algs.length>1?"s":""} · environ ${(u.usage/1048576).toFixed(1)} Mo utilisés`}catch(e){$("usage").textContent=algs.length+" captures"}};
+
+/* ---------- Add / edit ---------- */
+function fillSel(ev,sub){
+  $("aEv").innerHTML=EV.filter(e=>shown.includes(e.id)||e.id===ev).map(e=>`<option value="${e.id}"${e.id===ev?" selected":""}>${esc(e.n)}</option>`).join("");
+  const names=subs[ev].slice();if(sub&&!names.includes(sub))names.push(sub);
+  $("aSub").innerHTML=names.map(n=>`<option${n===sub?" selected":""}>${esc(n)}</option>`).join("")+`<option value="__new">+ Nouvelle sous-catégorie…</option>`;
+  $("aNew").hidden=true;$("aNew").value="";
+}
+function setSt(el,s){el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===s))}
+$("aEv").onchange=()=>fillSel($("aEv").value,subs[$("aEv").value][0]);
+$("aSub").onchange=()=>{const on=$("aSub").value==="__new";$("aNew").hidden=!on;if(on)$("aNew").focus()};
+$("aSt").onclick=e=>{const b=e.target.closest("[data-s]");if(b){aSt=+b.dataset.s;setSt($("aSt"),aSt)}};
+$("bAdd").onclick=()=>{
+  editing=null;pend=[];aSt=0;setSt($("aSt"),0);$("thumbs").innerHTML="";$("files").value="";
+  $("addT").textContent="Ajouter des captures";$("pickBox").hidden=false;$("bDel").hidden=true;$("nameHint").hidden=true;
+  $("pickTxt").textContent="Choisir une ou plusieurs captures d'écran";
+  $("aName").value="";$("aNote").value="";
+  fillSel(cur.ev,cur.sub!=="*"?cur.sub:subs[cur.ev][0]);open("ovAdd");
+};
+function showPend(){
+  $("thumbs").innerHTML="";for(const f of pend){const i=document.createElement("img");i.alt="";i.src=URL.createObjectURL(f);$("thumbs").append(i)}
+  $("pickTxt").textContent=pend.length?`${pend.length} image${pend.length>1?"s":""} prête${pend.length>1?"s":""} · en choisir d'autres`:"Choisir une ou plusieurs captures d'écran";
+  $("nameHint").hidden=pend.length<2;
+}
+$("files").onchange=e=>{pend=pend.concat([...e.target.files].filter(f=>f.type.startsWith("image/")));e.target.value="";showPend()};
+function addPasted(files){
+  if(!files.length)return false;
+  if(!$("ovAdd").classList.contains("on")||editing){close("ovAdd");$("bAdd").click()}
+  pend=pend.concat(files);showPend();toast(`${files.length} image${files.length>1?"s":""} collée${files.length>1?"s":""}`);return true;
+}
+document.addEventListener("paste",e=>{
+  if($("vw").classList.contains("on"))return;
+  const files=[...(e.clipboardData?.items||[])].filter(i=>i.kind==="file"&&i.type.startsWith("image/")).map(i=>i.getAsFile()).filter(Boolean);
+  if(files.length){e.preventDefault();addPasted(files)}
+  else if(e.target.id==="pasteZone"){e.preventDefault();toast("Le presse-papiers ne contient pas d'image")}
+});
+$("pasteZone").addEventListener("input",()=>{$("pasteZone").textContent="Appui long ici, puis Coller"});
+$("pasteZone").addEventListener("focus",()=>{const z=$("pasteZone");z.textContent="";});
+$("pasteZone").addEventListener("blur",()=>{$("pasteZone").textContent="Appui long ici, puis Coller"});
+$("bPaste").onclick=async()=>{
+  try{
+    const items=await navigator.clipboard.read(),files=[];
+    for(const it of items){const t=it.types.find(x=>x.startsWith("image/"));if(t){const b=await it.getType(t);files.push(new File([b],"capture."+t.split("/")[1],{type:t}))}}
+    if(!addPasted(files))toast("Le presse-papiers ne contient pas d'image");
+  }catch(err){$("pasteZone").focus();toast("Appuyez longuement dans la zone puis « Coller »")}
+};
+$("fAdd").onsubmit=async e=>{
+  e.preventDefault();
+  const ev=$("aEv").value;let sub=$("aSub").value;
+  if(sub==="__new"){sub=$("aNew").value.trim();if(!sub){toast("Nommez la sous-catégorie");return}if(!subs[ev].includes(sub)){subs[ev].push(sub);await saveSubs()}}
+  const name=$("aName").value.trim(),note=$("aNote").value.trim();
+  if(editing){
+    Object.assign(editing,{ev,sub,name,note,st:aSt});await put(editing);close("ovAdd");toast("Modifié");
+    cur.ev=ev;render();if($("vw").classList.contains("on")){const i=vList.indexOf(editing);i<0?closeView():view(i)}return;
+  }
+  if(!pend.length){toast("Choisissez au moins une image");return}
+  $("bSave").disabled=true;$("bSave").textContent="Enregistrement…";
+  try{
+    let n=0;
+    for(const f of pend){
+      n++;const blob=await shrink(f);
+      const a={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),ev,sub,name:name?(pend.length>1?`${name} ${n}`:name):(/^(image|capture|clipboard|unnamed)\b/i.test(f.name||"image")?"Capture "+(algs.filter(x=>x.ev===ev).length+1):f.name.replace(/\.[^.]+$/,"").slice(0,40)),note,st:aSt,blob,t:Date.now()};
+      await put(a);algs.push(a);
+    }
+    close("ovAdd");toast(`${n} capture${n>1?"s":""} ajoutée${n>1?"s":""}`);cur.ev=ev;cur.sub=sub;cur.st="*";render();
+  }catch(err){toast("Échec de l'enregistrement : stockage plein ?")}
+  $("bSave").disabled=false;$("bSave").textContent="Enregistrer";
+};
+$("bDel").onclick=async()=>{
+  const a=editing;if(!a)return;
+  if(!await ask("Supprimer cette capture ?",`« ${a.name||"Sans nom"} » sera effacée de cet appareil.`,"Supprimer"))return;
+  await del(a.id);algs=algs.filter(x=>x!==a);if(urls.has(a.id)){URL.revokeObjectURL(urls.get(a.id));urls.delete(a.id)}
+  close("ovAdd");closeView();render();toast("Supprimée");
+};
+function editAlg(a){
+  editing=a;aSt=a.st;setSt($("aSt"),a.st);$("addT").textContent="Modifier";$("pickBox").hidden=true;$("bDel").hidden=false;$("nameHint").hidden=true;
+  $("aName").value=a.name;$("aNote").value=a.note||"";fillSel(a.ev,a.sub);open("ovAdd");
+}
+
+/* ---------- Subcategories ---------- */
+function openSubs(){$("subT").textContent="Sous-catégories · "+evOf(cur.ev).n;drawSubs();open("ovSub")}
+function drawSubs(){
+  const sc={};for(const a of algs)if(a.ev===cur.ev)sc[a.sub]=(sc[a.sub]||0)+1;
+  $("subList").innerHTML=subs[cur.ev].map((n,i)=>`<div class="mrow${isHid(cur.ev,n)?" off":""}"><span>${esc(n)}</span><em>${sc[n]||0}</em>
+  <button class="ib" data-eye="${i}" aria-label="${isHid(cur.ev,n)?"Afficher":"Masquer"}" title="${isHid(cur.ev,n)?"Afficher":"Masquer"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${isHid(cur.ev,n)?'<path d="M4 4l16 16"/>':""}</svg></button>
+  <button class="ib" data-up="${i}" aria-label="Monter" ${i?"":"disabled"}>↑</button><button class="ib" data-ren="${i}" aria-label="Renommer">✎</button><button class="ib" data-rm="${i}" aria-label="Supprimer">✕</button></div>`).join("")||`<p class="hint">Aucune sous-catégorie.</p>`;
+}
+$("subList").onclick=async e=>{
+  const b=e.target.closest("button");if(!b)return;const L=subs[cur.ev];
+  if(b.dataset.eye){const n=L[+b.dataset.eye],h=hid[cur.ev]=(hid[cur.ev]||[]);h.includes(n)?h.splice(h.indexOf(n),1):h.push(n);if(cur.sub===n)cur.sub="*";saveMeta("hid",hid);drawSubs();render();return}
+  if(b.dataset.up){const i=+b.dataset.up;[L[i-1],L[i]]=[L[i],L[i-1]]}
+  if(b.dataset.ren){const i=+b.dataset.ren,row=b.closest(".mrow");row.querySelector("span").innerHTML=`<input class="in" value="${esc(L[i])}" maxlength="40">`;const inp=row.querySelector("input");inp.focus();inp.select();
+    const done=async()=>{const v=inp.value.trim(),old=L[i];if(v&&v!==old&&!L.includes(v)){L[i]=v;const h=hid[cur.ev]||[];if(h.includes(old)){h[h.indexOf(old)]=v;saveMeta("hid",hid)}for(const a of algs)if(a.ev===cur.ev&&a.sub===old){a.sub=v;await put(a)}if(cur.sub===old)cur.sub=v;await saveSubs();render()}drawSubs()};
+    inp.onblur=done;inp.onkeydown=k=>{if(k.key==="Enter"){k.preventDefault();inp.blur()}};return}
+  if(b.dataset.rm){const i=+b.dataset.rm,n=L[i],k=algs.filter(a=>a.ev===cur.ev&&a.sub===n);
+    if(k.length&&!await ask(`Supprimer « ${n} » ?`,`Ses ${k.length} capture${k.length>1?"s":""} seront déplacée${k.length>1?"s":""} dans « Divers ».`,"Supprimer"))return;
+    L.splice(i,1);if(k.length&&!L.includes("Divers"))L.push("Divers");for(const a of k){a.sub="Divers";await put(a)}}
+  await saveSubs();drawSubs();render();
+};
+$("fSub").onsubmit=async e=>{e.preventDefault();const v=$("newSub").value.trim();if(!v)return;if(!subs[cur.ev].includes(v))subs[cur.ev].push(v);$("newSub").value="";await saveSubs();drawSubs();render()};
+
+/* ---------- Event picker ---------- */
+function openEv(){
+  const cn=counts();$("evT").textContent=firstRun?"Quelles épreuves pratiquez-vous ?":"Mes épreuves";
+  $("evList").innerHTML=EV.map(x=>`<label><input type="checkbox" value="${x.id}"${shown.includes(x.id)?" checked":""}><i style="background:${x.c}"></i><span>${esc(x.n)}</span>${cn[x.id]?`<em>${cn[x.id]}</em>`:""}</label>`).join("");
+  open("ovEv");
+}
+$("evAll").onclick=()=>{const c=[...$("evList").querySelectorAll("input")],all=c.every(i=>i.checked);c.forEach(i=>i.checked=!all);$("evAll").textContent=all?"Tout cocher":"Tout décocher"};
+$("evOk").onclick=()=>{
+  const v=[...$("evList").querySelectorAll("input:checked")].map(i=>i.value);
+  if(!v.length){toast("Cochez au moins une épreuve");return}
+  shown=v;firstRun=false;saveMeta("shown",v);close("ovEv");cur.sub="*";cur.st="*";render();
+};
+
+/* ---------- Viewer ---------- */
+function view(i){
+  vIdx=i;$("strip").innerHTML=vList.map(a=>`<div class="slide"><img alt="" src="${url(a)}"></div>`).join("");
+  $("vw").classList.add("on");document.body.style.overflow="hidden";
+  requestAnimationFrame(()=>{$("strip").scrollLeft=$("strip").clientWidth*i;vInfo()});
+}
+function vInfo(){const a=vList[vIdx];if(!a)return;$("vName").textContent=a.name||"Sans nom";$("vPos").textContent=`${evOf(a.ev).n} · ${a.sub} · ${vIdx+1}/${vList.length}`;$("vNote").textContent=a.note||"";setSt($("vSt"),a.st)}
+function closeView(){$("vw").classList.remove("on");document.body.style.overflow="";render()}
+function go(d){const i=Math.max(0,Math.min(vList.length-1,vIdx+d));$("strip").scrollTo({left:$("strip").clientWidth*i,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+$("strip").addEventListener("scroll",()=>{const i=Math.round($("strip").scrollLeft/Math.max(1,$("strip").clientWidth));if(i!==vIdx){vIdx=i;vInfo()}},{passive:true});
+$("vClose").onclick=closeView;$("vPrev").onclick=()=>go(-1);$("vNext").onclick=()=>go(1);
+$("vEdit").onclick=()=>editAlg(vList[vIdx]);
+$("vSt").onclick=async e=>{const b=e.target.closest("[data-s]");if(!b)return;const a=vList[vIdx];a.st=+b.dataset.s;setSt($("vSt"),a.st);await put(a)};
+addEventListener("keydown",e=>{if(!$("vw").classList.contains("on")||$("ovAdd").classList.contains("on"))return;if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1);else if(e.key==="Escape")closeView()});
+
+/* ---------- Backup ---------- */
+const b2d=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b)});
+function d2b(d){const[h,b]=d.split(",");const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg"})}
+let downloads=null;
+$("bExp").onclick=async()=>{
+  if(!algs.length){toast("Rien à exporter");return}
+  try{
+    toast("Préparation…");const out=[];for(const a of algs)out.push({...a,blob:undefined,img:await b2d(a.blob)});
+    const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const fn=`classeur-algos-${day}.json`,data=JSON.stringify({v:1,subs,shown,hid,algs:out});
+    if(downloads)await downloads.save({filename:fn,data});
+    else{const u=URL.createObjectURL(new Blob([data],{type:"application/json"})),l=document.createElement("a");l.href=u;l.download=fn;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+    toast("Sauvegarde exportée");
+  }catch(e){toast("Export annulé")}
+};
+$("imp").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());if(!Array.isArray(j.algs))throw 0;
+    if(!await ask("Importer la sauvegarde ?",`${j.algs.length} capture(s) seront ajoutées. Celles déjà présentes sont conservées.`,"Importer"))return;
+    for(const k in j.subs||{})if(subs[k]&&Array.isArray(j.subs[k]))for(const n of j.subs[k])if(typeof n==="string"&&!subs[k].includes(n))subs[k].push(n);
+    const have=new Set(algs.map(a=>a.id));let n=0;
+    for(const r of j.algs){if(have.has(r.id)||!evOf(r.ev)||typeof r.img!=="string")continue;
+      const a={id:String(r.id),ev:r.ev,sub:String(r.sub||"Divers"),name:String(r.name||""),note:String(r.note||""),st:[0,1,2].includes(r.st)?r.st:0,blob:d2b(r.img),t:+r.t||Date.now()};
+      await put(a);algs.push(a);n++}
+    await saveSubs();close("ovMenu");render();toast(`${n} capture${n>1?"s":""} importée${n>1?"s":""}`);
+  }catch(err){toast("Fichier de sauvegarde illisible")}
+  e.target.value="";
+};
+
+/* ---------- Boot ---------- */
+render();
+(async()=>{
+  try{
+    db=await openDB();
+    const m=await tx("meta","readonly",s=>s.get("subs"));if(m)for(const k in m)if(subs[k])subs[k]=m[k];
+    algs=(await tx("algs","readonly",s=>s.getAll()))||[];
+    const sh=await tx("meta","readonly",s=>s.get("shown")),hd=await tx("meta","readonly",s=>s.get("hid"));
+    if(Array.isArray(sh)&&sh.length)shown=sh.filter(id=>evOf(id));
+    if(hd&&typeof hd==="object")hid=hd;
+    if(!sh&&!algs.length){let ls=null;try{ls=localStorage.getItem("ca-shown")}catch(e){}if(!ls){firstRun=true;setTimeout(openEv,300)}}
+    navigator.storage?.persist?.().catch(()=>{});
+  }catch(e){$("warn").classList.add("on")}
+  render();
+})();
+(async()=>{try{downloads=await window.claude?.use?.("downloads")}catch(e){}})();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
