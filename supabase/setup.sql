@@ -36,6 +36,11 @@ create trigger algs_srv before insert or update on public.algs
   for each row execute function public.algs_set_srv();
 create index if not exists algs_user_srv on public.algs (user_id, srv);
 
+-- Les projets Supabase récents n'accordent plus ces droits par défaut : sans eux,
+-- les utilisateurs connectés ne peuvent ni lire ni écrire leurs fiches.
+grant select, insert, update, delete on public.algs, public.settings to authenticated;
+revoke all on public.algs, public.settings from anon;
+
 -- Chacun ne voit et ne modifie que ses propres données.
 alter table public.algs enable row level security;
 alter table public.settings enable row level security;
