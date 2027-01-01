@@ -66,6 +66,18 @@ main{max-width:1240px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-le
 .chip.ghost{border-style:dashed;color:var(--mut)}
 .filt{display:flex;gap:6px;margin:-4px 0 16px;flex-wrap:wrap}
 .filt button{height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px}
+@media(max-width:600px){
+.subs{position:relative;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin:0 -16px 12px;padding:2px 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.subs::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 11px;font-size:14px;border-radius:16px}
+.filt{flex-wrap:nowrap;gap:4px;margin:-2px 0 14px}
+.filt button{flex:1 1 auto;height:32px;padding:0 4px;font-size:13px;white-space:nowrap}
+.evh{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px}
+.evh h2{grid-column:1;grid-row:1;overflow-wrap:anywhere}
+.evh #bGl{grid-column:2;grid-row:1}
+.evh small{grid-column:1/-1;grid-row:2}
+h1{font-size:20px}
+}
 .filt button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 @media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
@@ -311,6 +323,7 @@ function render(){
   const names=subs[cur.ev].slice();for(const k in sc)if(!names.includes(k))names.push(k);
   if(cur.sub!=="*"&&!names.includes(cur.sub))cur.sub="*";
   $("subs").innerHTML=`<button class="chip" data-sub="*" aria-pressed="${cur.sub==="*"}">Tout</button>`+names.filter(n=>!isHid(cur.ev,n)||n===cur.sub).map(n=>`<button class="chip" data-sub="${esc(n)}" aria-pressed="${n===cur.sub}">${esc(n)}${sc[n]?` · ${sc[n]}`:""}</button>`).join("")+`<button class="chip ghost" id="bSubs">Gérer</button>`;
+  {const sb=$("subs"),sel=sb.querySelector('[aria-pressed="true"]');if(sel&&sb.scrollWidth>sb.clientWidth)sb.scrollLeft=sel.offsetLeft-(sb.clientWidth-sel.offsetWidth)/2}
   $("filt").innerHTML=inEv.length?[["*","Tous"],["0",ST[0]],["1",ST[1]],["2",ST[2]]].map(([k,l])=>`<button data-st="${k}" aria-pressed="${cur.st===k}">${l}</button>`).join(""):"";
   subDef();
   let list=inEv.filter(a=>(cur.sub==="*"?!isHid(cur.ev,a.sub):a.sub===cur.sub)&&(cur.st==="*"||a.st===+cur.st));
