@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Algos">
 <script>
 /* Réglages du compte en ligne (Supabase + WCA). Clés publiques uniquement. */
-window.CLASSEUR_CFG={supabaseUrl:"",supabaseKey:"",wcaClientId:""};
+window.CLASSEUR_CFG={supabaseUrl:"https://fvciiblxyfmvoetuappb.supabase.co",supabaseKey:"sb_publishable_dzH-lY4LeA_BR60eKYBcnA_LO7vdWn5",wcaClientId:""};
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -743,7 +743,7 @@ async function sync(){
 
 /* Écran du compte */
 const FR={"Invalid login credentials":"E-mail ou mot de passe incorrect.","User already registered":"Un compte existe déjà avec cet e-mail : connectez-vous.","Email not confirmed":"Confirmez d'abord votre e-mail avec le lien reçu.","Unable to validate email address: invalid format":"Adresse e-mail invalide."};
-const frErr=e=>{const m=e?.message||String(e);if(/at least 6|should be at least/i.test(m))return"Mot de passe trop court (6 caractères minimum).";if(/rate limit/i.test(m))return"Trop de tentatives, réessayez dans quelques minutes.";return FR[m]||m};
+const frErr=e=>{const m=e?.message||String(e);if(/at least 6|should be at least/i.test(m))return"Mot de passe trop court (6 caractères minimum).";if(/rate limit|over_email_send_rate/i.test(m))return"Trop d'e-mails envoyés récemment, réessayez dans une heure.";return FR[m]||m};
 function ago(t){const s=Math.round((Date.now()-t)/1000);return s<60?"à l'instant":s<3600?`il y a ${Math.round(s/60)} min`:`à ${new Date(t).toLocaleTimeString("fr",{hour:"2-digit",minute:"2-digit"})}`}
 function accState(){return inClaude?"claude":!CFG.supabaseUrl?"off":!sb?"err":recovering?"rec":user?"in":"out"}
 let lastAccState="";
@@ -800,7 +800,7 @@ $("accBody").addEventListener("submit",async e=>{
   try{
     if(accMode==="up"){
       const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:REDIR}});if(error)throw error;
-      if(!data.session){accMsg="Compte créé. Ouvrez le lien reçu par e-mail pour le confirmer, puis connectez-vous ici.";accMode="in";lastAccState="";accUI();$("aMail").value=email;return}
+      if(!data.session){accMsg="Compte créé. Ouvrez le lien reçu par e-mail (en anglais, « Confirm your mail », pensez aux spams) pour le confirmer, puis connectez-vous ici.";accMode="in";lastAccState="";accUI();$("aMail").value=email;return}
     }else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
     accMsg="";close("ovAcc");toast("Connecté");
   }catch(err){accMsg=frErr(err);const m=$("accMsg");if(m){m.textContent=accMsg;m.hidden=false}}
