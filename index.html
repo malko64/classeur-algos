@@ -168,7 +168,6 @@ textarea.in{min-height:80px;resize:vertical}
     <h1><svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#15161a"/><g id="st"><rect x="3" y="3" width="7" height="7" rx="1.6" fill="#e8322b"/><rect x="11.5" y="3" width="7" height="7" rx="1.6" fill="#fff"/><rect x="20" y="3" width="7" height="7" rx="1.6" fill="#1d5fd6"/><rect x="3" y="11.5" width="7" height="7" rx="1.6" fill="#f7d417"/><rect x="11.5" y="11.5" width="7" height="7" rx="1.6" fill="#119a4b"/><rect x="20" y="11.5" width="7" height="7" rx="1.6" fill="#ff7a1a"/><rect x="3" y="20" width="7" height="7" rx="1.6" fill="#fff"/><rect x="11.5" y="20" width="7" height="7" rx="1.6" fill="#e8322b"/><rect x="20" y="20" width="7" height="7" rx="1.6" fill="#f7d417"/></g></svg>Classeur d'algos</h1>
     <button class="ib" id="bSearch" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.5-4.5"/></svg></button>
     <button class="ib acc" id="bAcc" aria-label="Compte et synchronisation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
-    <button class="ib" id="bMenu" aria-label="Menu : épreuves et sauvegarde"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
   <div class="search" id="sWrap"><input id="q" type="search" placeholder="Rechercher un nom ou une note (ex. PLL Ua, sune)" autocomplete="off"></div>
 </header>
@@ -350,15 +349,15 @@ function grid(list,showSub){
 /* ---------- Events ---------- */
 $("evMenu").onclick=e=>{const b=e.target.closest("[data-ev]");if(!b)return;cur.ev=b.dataset.ev;cur.sub="*";cur.st="*";if(cur.q){cur.q="";$("q").value="";$("sWrap").classList.remove("on")}close("ovMenu");render();scrollTo({top:0})};
 $("bEv").onclick=()=>{close("ovMenu");openEv()};
-$("evName").onclick=()=>{if(!cur.q)$("bMenu").click()};
-$("evName").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!cur.q){e.preventDefault();$("bMenu").click()}};
+$("evName").onclick=()=>{if(!cur.q)openMenu()};
+$("evName").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!cur.q){e.preventDefault();openMenu()}};
 $("subs").onclick=e=>{if(e.target.id==="bSubs")return openSubs();const b=e.target.closest("[data-sub]");if(b){cur.sub=b.dataset.sub;render()}};
 $("filt").onclick=e=>{const b=e.target.closest("[data-st]");if(b){cur.st=b.dataset.st;render()}};
 $("grid").onclick=e=>{const b=e.target.closest("[data-i]");if(b)view(+b.dataset.i)};
 $("bGl").onclick=()=>openGloss();
 $("bSearch").onclick=()=>{const w=$("sWrap");w.classList.toggle("on");if(w.classList.contains("on"))$("q").focus();else{cur.q="";$("q").value="";render()}};
 $("q").oninput=e=>{cur.q=e.target.value;render()};
-$("bMenu").onclick=async()=>{open("ovMenu");try{const u=await navigator.storage.estimate();$("usage").textContent=`${algs.length} capture${algs.length>1?"s":""} · environ ${(u.usage/1048576).toFixed(1)} Mo utilisés`}catch(e){$("usage").textContent=algs.length+" captures"}};
+const openMenu=async()=>{open("ovMenu");try{const u=await navigator.storage.estimate();$("usage").textContent=`${algs.length} capture${algs.length>1?"s":""} · environ ${(u.usage/1048576).toFixed(1)} Mo utilisés`}catch(e){$("usage").textContent=algs.length+" captures"}};
 
 /* ---------- Add / edit ---------- */
 function fillSel(ev,sub){
