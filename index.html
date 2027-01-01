@@ -32,7 +32,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left)) 0}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left))}
 .top{display:flex;align-items:center;gap:10px;max-width:1240px;margin:0 auto}
 h1{font:800 24px/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0;flex:1;display:flex;align-items:center;gap:10px}
 .logo{width:30px;height:30px;flex:none}
@@ -41,14 +41,17 @@ h1{font:800 24px/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0;flex:1;d
 .search{max-width:1240px;margin:8px auto 0;display:none}
 .search.on{display:block}
 .search input{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
-.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0;max-width:1240px;margin:0 auto}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
+.evm{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mh{font:700 16px Archivo,sans-serif;margin:18px 0 8px}
+.mh:first-of-type{margin-top:0}
+.evh h2.evpick{cursor:pointer}
+.evh h2.evpick::after{content:"";display:inline-block;width:.32em;height:.32em;margin:0 0 .16em .3em;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);vertical-align:middle}
+.tab{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
 .tab i{width:18px;height:18px;border-radius:5px;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .tab b{font-weight:500;color:var(--mut);font-size:13px}
 .tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tab[aria-pressed=true] b{color:inherit;opacity:.7}
-.tab.cfg{padding:0 14px;color:var(--mut);border-style:dashed;background:transparent}
+.tab span{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}
 .evl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
 .evl label{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-weight:500}
 .evl label:has(input:checked){border-color:var(--ink)}
@@ -165,14 +168,13 @@ textarea.in{min-height:80px;resize:vertical}
     <h1><svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#15161a"/><g id="st"><rect x="3" y="3" width="7" height="7" rx="1.6" fill="#e8322b"/><rect x="11.5" y="3" width="7" height="7" rx="1.6" fill="#fff"/><rect x="20" y="3" width="7" height="7" rx="1.6" fill="#1d5fd6"/><rect x="3" y="11.5" width="7" height="7" rx="1.6" fill="#f7d417"/><rect x="11.5" y="11.5" width="7" height="7" rx="1.6" fill="#119a4b"/><rect x="20" y="11.5" width="7" height="7" rx="1.6" fill="#ff7a1a"/><rect x="3" y="20" width="7" height="7" rx="1.6" fill="#fff"/><rect x="11.5" y="20" width="7" height="7" rx="1.6" fill="#e8322b"/><rect x="20" y="20" width="7" height="7" rx="1.6" fill="#f7d417"/></g></svg>Classeur d'algos</h1>
     <button class="ib" id="bSearch" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.5-4.5"/></svg></button>
     <button class="ib acc" id="bAcc" aria-label="Compte et synchronisation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
-    <button class="ib" id="bMenu" aria-label="Sauvegarde et réglages"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+    <button class="ib" id="bMenu" aria-label="Menu : épreuves et sauvegarde"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
   <div class="search" id="sWrap"><input id="q" type="search" placeholder="Rechercher un nom ou une note (ex. PLL Ua, sune)" autocomplete="off"></div>
-  <nav class="tabs" id="tabs" aria-label="Épreuves WCA"></nav>
 </header>
 <main>
   <div class="warn" id="warn">Ce navigateur bloque le stockage : vos captures ne seront pas gardées après fermeture. Ouvrez le lien dans Safari ou Chrome, hors navigation privée.</div>
-  <div class="evh"><h2 id="evName">3x3x3</h2><small id="evCount"></small><button class="gbtn" id="bGl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>Glossaire</button></div>
+  <div class="evh"><h2 id="evName" tabindex="0" role="button" title="Changer d'épreuve">3x3x3</h2><small id="evCount"></small><button class="gbtn" id="bGl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></svg>Glossaire</button></div>
   <div class="subs" id="subs"></div>
   <p id="subDef" hidden></p>
   <div class="filt" id="filt"></div>
@@ -207,7 +209,11 @@ textarea.in{min-height:80px;resize:vertical}
 </div></div>
 
 <div class="ov" id="ovMenu"><div class="sheet">
-  <h3><span>Sauvegarde</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
+  <h3><span>Menu</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
+  <h4 class="mh">Épreuve</h4>
+  <div class="evm" id="evMenu"></div>
+  <button type="button" class="lnk" id="bEv">Choisir les épreuves affichées</button>
+  <h4 class="mh">Sauvegarde</h4>
   <p style="margin:0 0 6px">Sans compte, vos captures restent <b>sur cet appareil</b>, dans ce navigateur. Personne d'autre ne les voit. Avec un compte (bouton profil en haut), elles sont aussi sauvegardées en ligne.</p>
   <p class="hint" style="font-size:14px">Pour les garder en cas de changement de téléphone ou de nettoyage du navigateur, exportez une sauvegarde, puis importez-la ailleurs.</p>
   <p id="usage" class="hint" style="font-size:14px"></p>
@@ -307,7 +313,8 @@ function render(){
   const cn=counts();
   if(!shown.includes(cur.ev))cur.ev=shown[0]||EV[0].id;
   const e=evOf(cur.ev);
-  $("tabs").innerHTML=EV.filter(x=>shown.includes(x.id)).map(x=>`<button class="tab" style="--c:${x.c}" data-ev="${x.id}" aria-pressed="${x.id===cur.ev}"><i></i>${esc(x.n)}${cn[x.id]?`<b>${cn[x.id]}</b>`:""}</button>`).join("")+`<button class="tab cfg" id="bEv">Mes épreuves</button>`;
+  $("evMenu").innerHTML=EV.filter(x=>shown.includes(x.id)).map(x=>`<button class="tab" style="--c:${x.c}" data-ev="${x.id}" aria-pressed="${x.id===cur.ev}"><i></i><span>${esc(x.n)}</span>${cn[x.id]?`<b>${cn[x.id]}</b>`:""}</button>`).join("");
+  $("evName").classList.toggle("evpick",!cur.q);
   const q=cur.q.trim().toLowerCase();
   if(q){
     $("evName").textContent="Recherche";$("subs").innerHTML="";$("filt").innerHTML="";subDef();
@@ -341,7 +348,10 @@ function grid(list,showSub){
 }
 
 /* ---------- Events ---------- */
-$("tabs").onclick=e=>{if(e.target.closest("#bEv"))return openEv();const b=e.target.closest("[data-ev]");if(!b)return;cur.ev=b.dataset.ev;cur.sub="*";cur.st="*";if(cur.q){cur.q="";$("q").value=""}render();scrollTo({top:0})};
+$("evMenu").onclick=e=>{const b=e.target.closest("[data-ev]");if(!b)return;cur.ev=b.dataset.ev;cur.sub="*";cur.st="*";if(cur.q){cur.q="";$("q").value="";$("sWrap").classList.remove("on")}close("ovMenu");render();scrollTo({top:0})};
+$("bEv").onclick=()=>{close("ovMenu");openEv()};
+$("evName").onclick=()=>{if(!cur.q)$("bMenu").click()};
+$("evName").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!cur.q){e.preventDefault();$("bMenu").click()}};
 $("subs").onclick=e=>{if(e.target.id==="bSubs")return openSubs();const b=e.target.closest("[data-sub]");if(b){cur.sub=b.dataset.sub;render()}};
 $("filt").onclick=e=>{const b=e.target.closest("[data-st]");if(b){cur.st=b.dataset.st;render()}};
 $("grid").onclick=e=>{const b=e.target.closest("[data-i]");if(b)view(+b.dataset.i)};
